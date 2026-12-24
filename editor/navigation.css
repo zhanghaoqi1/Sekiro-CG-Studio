@@ -1,0 +1,6 @@
+#viewport{background:#000}
+#viewport canvas{position:absolute;display:block;max-width:none;max-height:none}
+#viewTools{position:relative;top:auto;left:auto;margin:10px;max-width:calc(100% - 20px);width:fit-content}
+#viewInfo{top:auto;bottom:30px}
+
+.flySpeedControl{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--sub);white-space:nowrap}.flySpeedControl input{width:55px;padding:3px 4px;border:1px solid var(--line);border-radius:3px;background:#202629;color:inherit}

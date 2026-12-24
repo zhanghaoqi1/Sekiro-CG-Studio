@@ -1,0 +1,9 @@
+.detailed-properties{margin:12px 0 8px;border:1px solid #343a45;border-radius:6px;padding:0 9px 9px;background:#20242b}
+.detailed-properties>summary{cursor:pointer;padding:10px 0;font-size:12px;font-weight:600;color:#d9e2ed}
+.detailed-properties .field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.detailed-properties .field input,.detailed-properties .field select{max-width:100%;min-width:70px;flex:1}
+.detail-readonly{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin:7px 0;color:#acb9ca;overflow-wrap:anywhere}
+.detail-readonly output{text-align:right;max-width:70%;color:#d4dde8;user-select:text}
+.detailed-properties .hint{font-size:11px;line-height:1.55;margin:9px 0;color:#a5b3c5}
+.detailed-properties pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;max-height:250px;overflow:auto;user-select:text}
+.native-detail-field{border-top:1px solid #343a45;padding:7px 0}.native-detail-field button{font-size:11px}

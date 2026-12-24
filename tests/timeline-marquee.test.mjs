@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {marqueeSelection,marqueeRect} from '../editor/core/timeline-marquee.mjs';
+const actor={kind:'actor',id:'hero',clipId:'primary'},camera={kind:'camera'},focus={kind:'focus'},event={kind:'event',id:'s'};
+const candidates=[actor,camera,focus,event].map((selection,i)=>({selection,left:20,right:50,top:i*30,bottom:i*30+20}));
+test('rectangle normalizes reversed coordinates',()=>assert.deepEqual(marqueeRect({x:60,y:100},{x:10,y:0}),{left:10,right:60,top:0,bottom:100}));
+test('intersection selects mixed kinds in deterministic track order',()=>assert.deepEqual(marqueeSelection([],candidates,{left:30,right:40,top:10,bottom:100}),[actor,camera,focus,event]));
+test('Shift adds uniquely and Ctrl subtracts (Ctrl wins)',()=>{const rect={left:30,right:40,top:30,bottom:80};assert.deepEqual(marqueeSelection([actor,camera],candidates,rect,{shiftKey:true}),[actor,camera,focus]);assert.deepEqual(marqueeSelection([actor,camera,focus,event],candidates,rect,{ctrlKey:true,shiftKey:true}),[actor,event])});
+test('empty replacement clears; modifiers preserve untouched selections and inputs',()=>{const old=[actor];const before=structuredClone(candidates);const rect={left:200,right:210,top:0,bottom:150};assert.deepEqual(marqueeSelection(old,candidates,rect),[]);assert.deepEqual(marqueeSelection(old,candidates,rect,{shiftKey:true}),old);assert.deepEqual(marqueeSelection(old,candidates,rect,{ctrlKey:true}),old);assert.deepEqual(candidates,before);assert.deepEqual(old,[actor])});
+test('positive area overlap excludes boundary touch and zero width clip',()=>assert.deepEqual(marqueeSelection([], [...candidates,{selection:{kind:'event',id:'zero'},left:30,right:30,top:0,bottom:10}],{left:50,right:60,top:0,bottom:150}),[]));

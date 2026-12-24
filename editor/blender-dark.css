@@ -1,0 +1,72 @@
+/* Blender 3.6 default widget and editor colors; layout remains CG Studio's. */
+:root{--bg:#1d1d1d;--panel:#303030;--raised:#545454;--line:#3d3d3d;--text:#e6e6e6;--sub:#b8b8b8;--gold:#ffaf23;--select:#4772b3;--input:#545454;--camera:#608bb5;--sound:#669b88;--fx:#9d83ad;color-scheme:dark}
+body{background:var(--bg);font-size:12px}
+*{letter-spacing:0!important;scrollbar-color:#545454 #222222;scrollbar-width:thin}
+::selection{background:#4772b3;color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:#222}
+::-webkit-scrollbar-thumb{background:#545454;border:2px solid #222;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#707070}
+header{height:34px;background:#1d1d1d;border-color:#161616;padding:0 12px;gap:18px}
+header strong{font-size:12px;font-weight:600}
+header strong span{color:#e6e6e6}
+nav{background:#303030;border-color:#161616;padding:5px 8px;gap:4px}
+button{background:#545454;border-color:#3d3d3d;border-radius:4px;padding:4px 9px;min-height:25px;box-shadow:0 1px 0 #00000026}
+button:hover{background:#646464}
+button:active{background:#3d3d3d}
+button.active,button.primary,#viewTools button.active{background:#4772b3;color:#fff;border-color:#3d3d3d}
+button.primary:hover,button.active:hover,#viewTools button.active:hover{background:#5685c4}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:1px solid #71a8ff;outline-offset:1px}
+button:disabled,input:disabled,select:disabled{opacity:.5;cursor:default}
+input,select{accent-color:#4772b3}
+aside{background:#303030}
+#library,#inspector{border-color:#161616}
+.panelTitle{background:#303030;color:#e6e6e6;border-bottom-color:#222;min-height:31px;font-size:12px;padding:6px 10px}
+.panelTitle button{background:transparent;box-shadow:none;min-height:20px;border-color:transparent;color:#ccc}
+.panelTitle button:hover{background:#545454}
+.item{margin:0;width:100%;padding:6px 10px;border-radius:0;border:none;box-shadow:none;min-height:28px;color:#ccc}
+.item:hover{background:#3d3d3d}
+.item.active{background:#4772b3;color:#fff;border:none}
+.item.active small{color:#e6e6e6}
+.assetItem{color:#ccc}
+.assetItem:hover{background:#3d3d3d}
+#viewport{background:#3d3d3d}
+#viewTools{top:8px;left:8px;gap:3px}
+#viewTools button{background:#303030e6;border-color:#242424;color:#e6e6e6;padding:4px 7px;box-shadow:none}
+#viewTools button:hover{background:#545454}
+#viewInfo{color:#e6e6e6;top:40px;text-shadow:0 1px 2px #000}
+#viewHint,#frameInfo{color:#ccc;text-shadow:0 1px 2px #000}
+#properties{padding:10px;gap:10px}
+#properties h3{color:#e6e6e6;font-weight:600;padding:4px 0 8px;border-bottom:1px solid #222}
+label.field{color:#ccc;gap:4px}
+label.field input,label.field select,.transport input[type=number],#modalBody input,#modalBody select,.curveTools input,.curveTools select{background:#545454;border:1px solid #3d3d3d;border-radius:4px;color:#e6e6e6;box-shadow:0 1px 0 #00000026;padding:5px 6px}
+label.field input[type=text],#modalBody input[type=text]{background:#1d1d1d}
+label.field input:focus,.transport input[type=number]:focus,.curveTools input:focus,#modalBody input:focus{background:#222}
+.hint,.transport label{color:#b8b8b8}
+.transport{background:#303030;padding:5px 8px;border-color:#161616;gap:6px}
+#timecode{color:#e6e6e6;font-size:12px}
+#timelineScroll{background:#303030}
+#ruler{background:#1d1d1d;color:#b8b8b8}
+.trackTitle{background:#1d1d1d;color:#b8b8b8;border-color:#161616}
+.lane{border-bottom-color:#222;background-color:#303030;background-image:linear-gradient(to right,#16161666 1px,transparent 1px)}
+.track:nth-child(even) .lane{background-color:#2b2b2b}
+.clip{box-shadow:0 1px 1px #0003;border-radius:3px;color:#e6e6e6}
+.clip.actor{background:#5d5140;border-color:#887454;color:#ece5da}
+.clip.camera{background:#3b526a;border-color:#608bb5;color:#dfebf5}
+.clip.focus{background:#564565;border-color:#8b70a0;color:#e9dfef}
+.clip.sound{background:#354f47;border-color:#669b88;color:#deece6}
+.clip.fx{background:#594763;border-color:#9d83ad;color:#eddfef}
+.clip.selected{outline-color:#ff8c00;background:#865721;color:#fff}
+.keyDiamond{background:#bfbfbf;border:1px solid #161616}
+#playhead{background:#4772b3;width:2px}
+#playhead:before{border-top-color:#4772b3}
+footer{background:#1d1d1d;border-color:#161616;padding:5px 10px;color:#999}
+#curvePanel{background:#303030;border-top:1px solid #161616}
+.curveTools label{color:#ccc}
+dialog{background:#303030;border:1px solid #161616;border-radius:5px;box-shadow:0 8px 30px #0009}
+dialog::backdrop{background:#0007}
+#modalBody h2{font-size:16px;color:#e6e6e6}
+#busy:not([hidden]){background:#0007}
+#busy>div{background:#303030;border-color:#161616;border-radius:5px;box-shadow:0 8px 30px #0009}
+.error{color:#f08070}
+.warning{color:#ffaf23}

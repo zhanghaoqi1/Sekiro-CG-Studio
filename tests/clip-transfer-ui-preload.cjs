@@ -1,0 +1,2 @@
+const {contextBridge,ipcRenderer}=require('electron');
+contextBridge.exposeInMainWorld('cg',{example:()=>ipcRenderer.invoke('transfer-ui:example'),read:p=>ipcRenderer.invoke('transfer-ui:read',p),clipboardWrite:p=>ipcRenderer.invoke('transfer-ui:copy',p),clipboardRead:()=>ipcRenderer.invoke('transfer-ui:paste'),save:p=>ipcRenderer.invoke('transfer-ui:save',p),load:()=>ipcRenderer.invoke('transfer-ui:load'),dirty:async()=>{},cancel:async()=>{},pick:async()=>null,run:async()=>({settings:{}})});

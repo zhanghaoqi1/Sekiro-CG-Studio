@@ -1,0 +1,16 @@
+.cameraAssistantDialog .assistantField{display:grid;gap:5px;color:#b8c4d0;font-size:12px}
+.assistantSummary{white-space:pre-wrap;font-size:11px;line-height:1.6;padding:8px;border:1px solid #36434c;border-radius:5px;background:#161c22;color:#b7d5d1}
+.assistantCheck{display:flex!important;align-items:center;gap:8px!important;font-size:12px}
+.assistantCheck input{width:auto!important}
+.assistantError{padding:8px;border:1px solid #995f50;border-radius:5px;white-space:pre-wrap;font-size:12px}
+.twoPointPanel{position:absolute;right:12px;bottom:35px;z-index:15;width:300px;max-width:calc(100% - 24px);max-height:calc(100% - 110px);overflow:auto;display:grid;gap:7px;background:#20262df5;border:1px solid #467972;border-radius:8px;padding:12px;box-shadow:0 8px 28px #0008}
+.twoPointPanel[hidden],.assistantNotice[hidden]{display:none}
+.assistantPanelHeading{display:flex;align-items:center;justify-content:space-between;color:#79ded3}
+.twoPointPanel .assistantField{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:11px;color:#b8c4d0}
+.twoPointPanel input,.twoPointPanel select{min-width:0;width:140px;max-width:60%;background:#12171b;color:#e5eef6;border:1px solid #3b4b56;border-radius:4px;padding:5px}
+.twoPointPanel .hint{font-size:10px;line-height:1.5}
+.twoPointPanel .assistantSummary{padding:5px;font-size:10px}
+.twoPointPanel #generateMove,#applyShot,#applyAim{background:#4bcabc;color:#081b19;border-color:#5cd3c6}
+.assistantNotice{position:absolute;left:12px;bottom:35px;z-index:14;max-width:min(540px,calc(100% - 24px));max-height:35%;overflow:auto;padding:9px 30px 9px 10px;background:#1d302ef5;border:1px solid #477c76;border-radius:6px;color:#d2e6e3;font-size:11px;line-height:1.6;white-space:pre-wrap}
+.assistantNotice button{position:absolute;right:3px;top:3px;padding:0 5px;min-height:20px}
+@media(max-height:800px){.twoPointPanel{max-height:calc(100% - 90px);bottom:20px;top:auto}.assistantNotice{bottom:20px}}

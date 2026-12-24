@@ -1,0 +1,38 @@
+/* Loaded after capcut.css. Splitters have their own tracks, leaving timeline canvases/rulers untouched. */
+body.workspace-resizable main {
+ grid-template-columns:var(--workspace-leftWidth,200px) 7px minmax(0,1fr) 7px var(--workspace-rightWidth,272px);
+ gap:0;min-height:0;flex:1 1 0;padding-bottom:0;
+}
+.workspace-resizable #library{grid-column:1;grid-row:1}
+.workspace-resizable #viewport{grid-column:3;grid-row:1}
+.workspace-resizable #inspector{grid-column:5;grid-row:1}
+.workspace-splitter{position:relative;flex:none;touch-action:none;user-select:none;background:#15181c;z-index:12;outline:none}
+.workspace-splitter::after{content:'';position:absolute;background:#596471;border-radius:3px;opacity:.65}
+.workspace-splitter:hover,.workspace-splitter:focus-visible{background:#244440}
+.workspace-splitter:hover::after,.workspace-splitter:focus-visible::after{background:#7ce5dc;opacity:1}
+[data-layout-splitter$="Width"]{cursor:col-resize;grid-row:1;min-height:0}
+[data-layout-splitter="leftWidth"]{grid-column:2}
+[data-layout-splitter="rightWidth"]{grid-column:4}
+[data-layout-splitter$="Width"]::after{width:2px;height:34px;top:calc(50% - 17px);left:2px}
+[data-layout-splitter$="Height"]{height:7px;cursor:row-resize}
+[data-layout-splitter$="Height"]::after{height:2px;width:40px;top:2px;left:calc(50% - 20px)}
+[data-layout-splitter="timelineHeight"]{margin:0 8px}
+.workspace-splitter[hidden]{display:none}
+.workspace-drag-width,.workspace-drag-width *{cursor:col-resize!important;user-select:none!important}
+.workspace-drag-height,.workspace-drag-height *{cursor:row-resize!important;user-select:none!important}
+.workspace-resizable #timelinePanel{
+ flex:0 0 auto;height:var(--workspace-timelineHeight,230px);min-height:0;max-height:none;
+}
+.workspace-resizable #timelinePanel:has(#curvePanel:not([hidden])){height:calc(var(--workspace-timelineHeight,230px) + var(--workspace-curveHeight,240px))}
+.workspace-resizable #timelineScroll,.workspace-resizable #timelinePanel:has(#curvePanel:not([hidden])) #timelineScroll{flex:1 1 0;min-height:0;max-height:none}
+.workspace-resizable #curvePanel{flex:0 0 calc(var(--workspace-curveHeight,240px) - 7px);height:calc(var(--workspace-curveHeight,240px) - 7px);max-height:none;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.workspace-resizable #curvePanel[hidden]{display:none}
+.workspace-resizable .curveTools,.workspace-resizable .curveHelp{flex:none}
+.workspace-resizable #curveGraph{flex:1 0 94px;min-height:94px;min-width:0;grid-template-rows:minmax(80px,1fr) 14px}
+.workspace-resizable #curveCanvas{height:100%;min-height:0}
+.workspace-resizable footer{flex-shrink:0}
+body.workspace-preview-maximized #viewport,#viewport:fullscreen{position:fixed;inset:0;width:100vw;height:100vh;z-index:100;border:0;border-radius:0;background:#15171a}
+body.workspace-preview-maximized #viewTools,#viewport:fullscreen #viewTools{max-width:calc(100% - 18px)}
+
+/* Let the layout budget control the preview minimum when curve tools wrap. */
+body.workspace-resizable:has(#curvePanel:not([hidden])) main { min-height: 0; }

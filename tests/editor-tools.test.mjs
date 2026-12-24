@@ -1,0 +1,6 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as tools from '../editor/core/evaluate.mjs';
+test('curve bounds reveal small changes far from the world origin',()=>{assert.equal(typeof tools.curveBounds,'function');const [lo,hi]=tools.curveBounds([-580.02,-580,-579.98]);assert.ok(lo< -580.02&&hi> -579.98);assert.ok(hi-lo<.06);const flat=tools.curveBounds([400,400]);assert.ok(flat[1]>flat[0]);assert.ok(flat[1]-flat[0]<1)});
+test('pasted cues get independent identity and stay within the target cut',()=>{assert.equal(typeof tools.pasteCue,'function');const original={id:'old',kind:'fx',owner:'actor1',start:5,duration:15,resourceId:123,native:{timeline:3}};const pasted=tools.pasteCue(original,98,100,['actor1']);assert.notEqual(pasted.id,'old');assert.equal(pasted.start,98);assert.equal(pasted.duration,2);assert.equal(pasted.resourceId,123);assert.equal(pasted.native,undefined);assert.equal(original.duration,15);assert.equal(tools.pasteCue(original,0,100,[]).owner,null)});
+test('wheel zoom preserves the frame under the pointer with a fixed title column',()=>{assert.equal(typeof tools.timelineZoom,'function');const result=tools.timelineZoom({zoom:1,nextZoom:2,scroll:0,pointer:600,width:1000,title:200});assert.equal(result.scroll,500);assert.equal(result.zoom,2)});

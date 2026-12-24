@@ -1,0 +1,14 @@
+/* Import after existing timeline themes. The canvas has a real, independently
+   scrollable frame width; pinned titles never participate in the frame scale. */
+#timeline { min-width: 100%; }
+#timeline .trackTitle { position: sticky; left: 0; z-index: 12; }
+#timeline .ruler { position: sticky; top: 0; z-index: 13; }
+#timeline #ruler { position: relative; display: block; padding: 0; overflow: hidden; min-height: 29px; }
+.timelineTick { position: absolute; top: 0; bottom: 0; padding: 7px 0 0 5px; border-left: 1px solid #71809566; white-space: nowrap; pointer-events: none; }
+#timeline .lane { background-size: var(--timeline-tick-size, 20px) 100%; }
+#timeline .clip, #timeline .keyDiamond { z-index: 3; }
+.timelineAfterCut { position: absolute; top: 29px; bottom: 0; z-index: 1; background: #05080c45; pointer-events: none; }
+.timelineCutEnd { position: absolute; top: 0; bottom: 0; z-index: 4; border-left: 1px dashed #de9e65; pointer-events: none; }
+.timelineCutEnd > span { position: absolute; top: 31px; left: 4px; color: #d6a57a; font: 10px Consolas, 'Microsoft YaHei', monospace; white-space: nowrap; background: #202329de; padding: 2px 4px; }
+#fitTimeline { font-size: 10px; padding: 4px 7px; }
+

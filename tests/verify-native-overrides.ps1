@@ -1,0 +1,2 @@
+param([string]$Request,[string]$Mqb)
+$q=Get-Content -LiteralPath $Request -Raw -Encoding utf8|ConvertFrom-Json;Add-Type -LiteralPath $q.soulsDll;$m=[SoulsFormats.MQB]::Read($Mqb);$v=@($m.Cuts.Timelines.Dispositions.CustomData|Where-Object Name -CEQ 'futureMarker');if($v.Count -ne 2 -or @($v|Where-Object Value -NE 6001).Count){throw 'Overrides did not reach typed MQB'};Write-Host 'Native overrides typed MQB PASS'

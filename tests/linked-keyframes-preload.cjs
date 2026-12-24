@@ -1,0 +1,4 @@
+const {contextBridge,ipcRenderer}=require('electron');
+const track=(values)=>[0,30,60,90,120].map((frame,i)=>({frame,value:values[i],mode:'linear',native:{label:`source-${frame}`}}));
+const project={schemaVersion:1,id:'linked-key-project',name:'关联时间验证',fps:30,cgId:11039999,map:'m11_03',anchor:[0,0,0],assets:{},actors:[],cuts:[{id:'linked-key-cut',name:'cut0010',duration:150,actors:{},events:[],camera:{position:[0,1.6,-4],rotation:[0,1,0,0],fovH:55,focus:[0,1,0],blur:0,keys:{position:track([0,10,0,10,0].map(v=>[v,1.6,-4])),rotation:track(Array.from({length:5},()=>[0,1,0,0])),fovH:track([50,55,60,65,70]),focus:track([0,10,0,10,0].map(v=>[v,1,0])),blur:track([0,10,20,30,40])}}}]};
+contextBridge.exposeInMainWorld('cg',{example:async()=>project,dirty:async()=>{},save:async p=>ipcRenderer.invoke('linked-key-test:save',p),read:async()=>new Uint8Array(),run:async()=>({}),cancel:async()=>{}});

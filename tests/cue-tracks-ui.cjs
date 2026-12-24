@@ -1,0 +1,19 @@
+const {app,BrowserWindow}=require('electron');
+const path=require('node:path'),fs=require('node:fs/promises'),assert=require('node:assert/strict');
+app.setPath('userData',path.join(require('node:os').tmpdir(),'cg-cue-tracks-'+process.pid));app.disableHardwareAcceleration();
+app.whenReady().then(async()=>{
+ const errors=[],checks=[],win=new BrowserWindow({show:false,width:1200,height:700,webPreferences:{backgroundThrottling:false,offscreen:true}}),js=s=>win.webContents.executeJavaScript(s,true),settle=()=>new Promise(r=>setTimeout(r,80));
+ win.webContents.on('console-message',event=>{if(event.level==='error')errors.push(event.message)});
+ async function click(selector,clickCount=1){const point=await js(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`);win.webContents.sendInputEvent({type:'mouseMove',...point});win.webContents.sendInputEvent({type:'mouseDown',button:'left',clickCount,...point});win.webContents.sendInputEvent({type:'mouseUp',button:'left',clickCount,...point});await settle()}
+ try{
+  await win.loadFile(path.join(__dirname,'fixtures/cue-tracks.html'));for(let i=0;i<50&&!await js('window.ready===true');i++)await settle();assert.equal(await js('window.ready'),true);
+  const hit=await js(`['a','b'].map(id=>{const e=document.querySelector('[data-event-id="'+id+'"]'),r=e.getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.dataset.eventId})`);assert.deepEqual(hit,['a','b']);checks.push('simultaneous legacy cues occupy independently hittable lanes');
+  await click('[data-add-cue-track="sound"]');const track=await js('ui.active("sound")');assert.equal(track.name,'声音 2');assert.equal(await js('cut().eventTracks.length'),3);checks.push('native pointer add-track button creates and activates sound row');
+  await js(`document.querySelector('#properties select').value=${JSON.stringify(track.id)};document.querySelector('#properties select').dispatchEvent(new Event('change'))`);assert.equal(await js('cut().events[1].trackId'),track.id);assert.equal(await js('document.querySelectorAll("#properties option").length'),2);checks.push('inspector moves cue to same-kind row only');
+  await click(`[data-cue-track-id="${track.id}"] .cueTrackName`,2);assert.ok(await js('!!document.querySelector(".cueTrackTitle input")'));
+  await js('document.querySelector(".cueTrackTitle input").value="环境与对白"');win.webContents.sendInputEvent({type:'keyDown',keyCode:'Enter'});win.webContents.sendInputEvent({type:'keyUp',keyCode:'Enter'});await settle();assert.equal(await js('ui.active("sound").name'),'环境与对白');checks.push('native double click and Enter rename track');
+  await js('historyModel.undo();render()');assert.equal(await js('ui.active("sound").name'),'声音 2');await js('historyModel.undo();render()');assert.equal(await js('cut().events[1].trackId'),'cue-default-sound');await js('historyModel.redo();render()');assert.equal(await js('cut().events[1].trackId'),track.id);checks.push('rename and move each undo independently; redo restores');
+  await click('[data-add-cue-track="fx"]');assert.equal(await js('ui.active("fx").kind'),'fx');assert.equal(await js('ui.active("sound").id'),track.id);checks.push('sound and FX active rows are independent');
+  assert.deepEqual(errors,[]);await fs.mkdir(path.join(__dirname,'../validation'),{recursive:true});await fs.writeFile(path.join(__dirname,'../validation/cue-tracks-ui.png'),(await win.webContents.capturePage()).toPNG());await fs.writeFile(path.join(__dirname,'../validation/cue-tracks-ui.json'),JSON.stringify({passed:true,offscreen:true,scope:'isolated module fixture; app integration verified separately',checks,rendererErrors:errors},null,2));console.log('Cue tracks hidden UI PASS',checks);win.destroy();app.exit(0);
+ }catch(e){console.error(e);console.error('Completed checks',checks,errors);win.destroy();app.exit(1)}
+});

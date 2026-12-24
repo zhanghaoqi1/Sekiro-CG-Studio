@@ -1,0 +1,289 @@
+/* Single command bar and aligned panel headings. Keep viewport/ruler geometry native. */
+#studio{
+ --chrome:#181b20;--surface:#15181d;--edge:#30343d;--ink:#f0f3f6;--muted:#9ea7b4;--well:#22262e;
+ --accent:var(--select);--tinted:color-mix(in srgb,var(--accent) 11%,var(--surface));
+ --heading:48px;--button-size:33px;
+ background:#0b0d10;color:var(--ink);font:13px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;
+}
+[data-studio-theme=noir] #studio{--chrome:#1b1b1e;--surface:#161619;--edge:#303034;--well:#262629;--ink:#f2efeb;--muted:#aeaeb7}
+#studio .glyph{width:17px;height:17px;display:inline-block;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;fill:none;vertical-align:middle;pointer-events:none;flex:none}
+#studio :is(.appMenus,.appActions,.viewSwitch,.shotStepper,.readout,.playback,.timelineEdits){display:flex;align-items:center;gap:4px;min-width:0}
+#studio #toolbar{background:var(--chrome);height:57px;flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;padding:0 18px;border-bottom:1px solid var(--edge)}
+#studio .brandName{font:650 18px/1 "Segoe UI";display:flex;align-items:center;gap:9px;letter-spacing:-.35px;color:var(--ink);margin-right:19px;white-space:nowrap}
+#studio .brandName .glyph{fill:var(--accent);stroke:none;width:29px;height:29px}
+#studio #projectName{display:block;justify-self:center;border:0;padding:0;max-width:100%;font-size:13px;color:#c3c8d1;min-width:0;letter-spacing:.25px}
+#studio #toolbar :is(.appMenus,.appActions)>button,#studio .iconBtn,#studio .timelineEdits>button,#studio #viewTools>button,#studio .playback>button{
+ background:transparent;color:var(--muted);border:0;box-shadow:none;font-size:13px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+ padding:0 10px;min-height:var(--button-size);gap:6px;border-radius:7px;line-height:1;flex:none;margin:0
+}
+#studio #toolbar .appMenus>button{color:#d4d7de}
+#studio #toolbar .appMenus>button::after{display:none}
+#studio #toolbar .appActions>.iconBtn,#studio #toolbar .appActions :is(#undo,#redo,#settings),#studio .iconBtn,#studio #viewTools>.iconBtn,#studio .timelineEdits>.iconBtn,#studio .playback>.iconBtn{
+ width:var(--button-size);height:var(--button-size);padding:0
+}
+#studio #toolbar :is(.appActions,.appMenus)>button:is(:hover,[aria-expanded=true]),#studio .iconBtn:enabled:hover,#studio .timelineEdits>button:is(:hover,[aria-expanded=true]),#studio #viewTools>button:is(:hover,[aria-expanded=true]),#studio .playback>button:hover{
+ color:var(--ink);background:#ffffff10
+}
+#studio #toolbar .appActions #export{background:var(--accent);color:#101415;padding:0 17px;font-weight:650;margin-left:8px}
+#studio #toolbar .appActions #export:hover{filter:brightness(1.12)}
+#studio #toolbar .appActions #importButton{background:var(--well);color:var(--ink);margin-left:5px}
+#studio #toolbar button svg,#studio #viewTools button svg,#studio .transport button svg{width:17px;height:17px;margin:0}
+#studio .rule{height:18px;margin-inline:6px;background:var(--edge)}
+#studio :is(#toolbar,#viewTools,.transport) .studioMenu{background:var(--well);border-color:var(--edge);padding:6px;box-shadow:0 8px 36px #0008}
+#studio :is(#toolbar,#viewTools,.transport) .studioMenu button{padding:9px 12px;line-height:1.3;font-size:13px;border-radius:5px}
+#studio :is(#toolbar,#viewTools,.transport) .studioMenu button:is(:hover,:focus-visible){background:#ffffff0e;color:var(--ink)}
+#studio :is(#toolbar,#viewTools,.transport) .studioMenu button.active{background:var(--tinted);color:var(--accent)}
+#studio main{padding:0;gap:0;background:#0b0c0e}
+#studio :is(#library,#inspector,#viewport,#timelinePanel){border-radius:0;border:0;background:var(--surface);margin:0}
+#studio #viewport{background:#0c0e11}
+#studio .workspace-splitter{background:#0c0d10;margin:0}
+#studio .workspace-splitter::after{opacity:.25}
+#studio .workspace-splitter:hover::after{background:var(--accent);opacity:1}
+#studio :is(#libraryTabs,#inspector>.panelTitle,#viewport #viewTools){
+ background:var(--surface);padding:0 14px;gap:6px;min-height:var(--heading);border-bottom:1px solid var(--edge);align-items:center
+}
+#studio #libraryTabs{gap:0;padding:0 6px;flex:none}
+#studio #libraryTabs button{height:var(--heading);line-height:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:13px;color:var(--muted)}
+#studio #libraryTabs button.active{background:none;color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+#studio #libraryTabs button.active svg{color:var(--accent)}
+#studio .bankSection>.panelTitle{padding:0 10px 0 14px;height:42px;font-size:13px;color:var(--ink);gap:2px;--button-size:26px}
+#studio .bankSection>.panelTitle button svg{width:15px;height:15px}
+#studio .count{font:500 11px "Segoe UI";color:var(--muted);padding:1px 4px}
+#studio #cuts{padding:3px 8px 12px 12px;scrollbar-gutter:stable}
+#studio #cuts .item{
+ display:flex;flex-direction:column;gap:8px;padding:0;width:100%;margin:0 0 15px;background:transparent;color:#dde1e7;border:0;box-shadow:none;border-radius:6px;overflow:visible;text-align:left
+}
+#studio #cuts .item .poster{width:100%;aspect-ratio:16/8.8;position:relative;border-radius:6px;background:linear-gradient(135deg,#292e34,#20242a);box-shadow:inset 0 0 0 1px #fff1}
+#studio #cuts .poster img{display:block;pointer-events:none}
+#studio #cuts .item:hover .poster{outline:1px solid #ffffff55;outline-offset:1px}
+#studio #cuts .item.active .poster{outline:2px solid var(--accent);outline-offset:1px}
+#studio #cuts .item.active .shotMeta strong{color:var(--accent)}
+#studio #cuts .shotMeta{display:flex;flex-flow:row nowrap;align-items:center;gap:6px;justify-content:space-between;width:100%;padding:0 1px}
+#studio #cuts .shotMeta strong{font-size:13px;font-weight:550;line-height:18px;white-space:nowrap;min-width:0}
+#studio #cuts .shotMeta small{flex:none;font:11px Consolas;color:var(--muted)}
+#studio #cuts .shotDuration,#studio #cuts .shotNumber{position:absolute;background:#0d1015c9;color:#f6f8fa;font:600 11px/17px "Segoe UI";border-radius:4px;padding:0 6px;pointer-events:none}
+#studio .shotNumber{left:6px;top:6px}
+#studio #cuts .active .shotNumber{background:var(--accent);color:#131519}
+#studio .shotDuration{right:6px;bottom:6px}
+#studio #cuts.compact .item{flex-direction:row;align-items:center;margin-bottom:10px;gap:10px}
+#studio #cuts.compact .item .poster{width:42%;aspect-ratio:1.5}
+#studio #cuts.compact .shotMeta{flex-direction:column;align-items:flex-start;gap:2px}
+#studio #cuts.compact .shotNumber{display:none}
+#studio #cuts .item[data-insert]{box-shadow:0 -3px var(--accent)}
+#studio #cuts .item[data-insert=after]{box-shadow:0 3px var(--accent)}
+#studio #actors .item{padding:11px;border-radius:7px}
+#studio #assets .assetItem{padding:10px 12px;border-bottom:1px solid var(--edge);line-height:1.6}
+#studio #assets .assetItem:hover{background:var(--well)}
+#studio .bankFilter{font-size:13px;background:var(--well);height:34px;border:1px solid transparent}
+@container(max-width:232px){
+ #studio #libraryTabs .glyph{display:none}
+ #studio .bankSection>.panelTitle{padding-inline:6px;--button-size:23px;gap:0}
+}
+@container(max-width:191px){
+ #studio #cuts .shotMeta small{display:none}
+ #studio .bankSection>.panelTitle{--button-size:21px;font-size:12px}
+ #studio .count{padding:0 2px}
+}
+
+/* Monitor and object controls */
+#studio #viewport #viewTools{padding:6px 12px;gap:4px;flex-wrap:wrap}
+#studio #viewTools>.spacer{display:none}
+#studio #viewTools .viewSwitch{padding:3px;background:#090c104f;border:1px solid var(--edge);border-radius:8px;gap:0}
+#studio #viewTools .viewSwitch button{display:flex;align-items:center;gap:6px;line-height:1;padding:0 11px;min-height:27px;background:none;border:0;color:var(--muted);border-radius:5px;font-size:12.5px}
+#studio #viewTools .viewSwitch button.active{background:#ffffff12;color:var(--ink);box-shadow:0 1px 3px #0003}
+#studio .viewSwitch button.active svg{color:var(--accent)}
+#studio #viewTools .shotStepper{margin:auto;overflow:hidden}
+#studio #viewTools .shotName{color:var(--ink);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:550;letter-spacing:.2px}
+#studio #viewTools>button{font-size:12.5px;padding:0 7px}
+#studio #viewport #viewTools button[aria-pressed=true]:not(.menuToggle),#studio #viewport #viewTools #recordView{color:var(--accent);background:var(--tinted)}
+#studio .menuToggle::after{margin-left:1px;transform:translateY(-1px) rotate(45deg);width:4px;height:4px}
+#studio #viewTools[data-mode=free] .shotStepper{display:none}
+#studio #viewTools[data-mode=free] #cameraTools{margin-left:auto}
+#studio #viewport :is(#frameInfo,#viewInfo){padding:3px 9px;line-height:18px;font-size:11px;color:#dadfe6;background:#0b0e12c9;bottom:10px}
+#studio #viewport #viewTools[data-mode=free]~#viewInfo{color:#ffd596}
+@container(max-width:840px){
+ #studio #viewport #viewTools{padding:5px 7px;gap:3px}
+ #studio #viewTools .viewSwitch button,#studio #viewTools>button{font-size:12px;padding-inline:6px}
+ #studio #viewTools[data-mode=free] button:not(.iconBtn) svg{display:none}
+}
+@container(max-width:655px){
+ #studio #viewTools .shotStepper{display:none}
+ #studio #viewTools #cameraTools{margin-left:auto}
+ #studio #viewTools button:not(.iconBtn) svg{display:none}
+}
+#studio #inspector>.panelTitle{font-size:15px;color:var(--ink);padding-inline:17px;justify-content:space-between}
+#studio #inspector .scope{font:12px "Segoe UI","Microsoft YaHei UI";padding:3px 9px;background:var(--well);border-radius:5px;color:var(--muted)}
+#studio #properties{display:grid;gap:0;padding:0 0 12px;align-content:start}
+#studio #properties>h3{margin:0;padding:15px 16px 8px;font-size:16px;color:var(--ink);font-weight:600}
+#studio #properties>h3:has(+.quickLinks){display:none}
+#studio #properties>.quickLinks{padding:12px 14px;gap:8px;border-bottom:1px solid var(--edge)}
+#studio #properties>.quickLinks button{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px;background:var(--well);border-color:transparent;font-size:12px;min-height:33px}
+#studio #properties>.quickLinks button:hover{border-color:var(--accent)}
+#studio #properties>:not(details,h3,.quickLinks){margin:5px 14px;min-width:0}
+#studio #properties>details{border:0;background:none;border-radius:0;border-bottom:1px solid var(--edge);scroll-margin-top:var(--heading)}
+#studio #properties>details>summary{
+ display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;font-weight:500;background:none;padding:10px 17px;color:#ced3dc;line-height:18px
+}
+#studio #properties>details>summary .glyph{color:var(--muted);width:16px;height:16px}
+#studio #properties>details>summary:hover{color:white;background:#ffffff05}
+#studio #properties>details>summary::before{display:none}
+#studio #properties>details>summary::after{content:'';width:6px;height:6px;flex:none;margin-left:auto;margin-right:3px;transform:rotate(-45deg);border:solid var(--muted);border-width:0 1.5px 1.5px 0}
+#studio #properties>details[open]>summary{color:var(--ink);font-weight:600}
+#studio #properties>details[open]>summary .glyph{color:var(--accent)}
+#studio #properties>details[open]>summary::after{transform:rotate(45deg)}
+#studio .sectionBody{padding:0 16px 16px;gap:9px}
+#studio #properties .transformGroup .sectionBody{gap:7px;padding-bottom:18px}
+#studio #properties .xyzTitle{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);line-height:18px;margin-top:2px}
+#studio #properties .units{font-size:12px;color:var(--muted)}
+#studio #properties .transformGroup .row3{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:5px}
+#studio #properties .transformGroup .row3 .field{
+ display:flex;flex-direction:column;align-items:stretch;min-width:0;border-radius:6px;background:var(--well);border:1px solid transparent;gap:0;font:600 11px/1 "Segoe UI";padding:7px 6px 4px;color:#ed9292
+}
+#studio #properties .transformGroup .row3 .field:nth-child(2){color:#95d8ad}
+#studio #properties .transformGroup .row3 .field:nth-child(3){color:#8fb9f1}
+#studio #properties .transformGroup .row3 .field:focus-within{border-color:var(--accent)}
+#studio #properties .transformGroup .row3 input{
+ background:none;border:0;padding:4px 0 1px!important;color:var(--ink);width:100%;font:500 12px/1.4 "Segoe UI"!important;outline:0;min-height:21px
+}
+#studio #properties .transformGroup input::-webkit-inner-spin-button{display:none}
+#studio #properties .lensField{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+#studio #properties .lensField input{background:var(--well);width:70px;text-align:center;min-height:29px;border:0;border-radius:5px;font-size:13px}
+#studio #properties .fovRange{width:100%;height:14px;padding:0;margin:3px 0 0;cursor:ew-resize;accent-color:var(--accent)}
+@container(max-width:260px){
+ #studio .sectionBody{padding-inline:9px}
+ #studio #properties .transformGroup .row3{gap:3px}
+ #studio #properties .transformGroup .row3 .field{padding-inline:3px}
+ #studio #properties .quickLinks button .glyph{display:none}
+}
+
+/* Timeline. Keep frame scale and hit testing intact. */
+#studio .transport{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;padding:8px 16px;min-height:53px;background:var(--chrome);border-bottom:1px solid var(--edge)}
+#studio .transport .readout{gap:10px}
+#studio .transport .timelineEdits{justify-self:end;gap:4px}
+#studio #timecode{font:600 18px/1 Consolas;letter-spacing:.5px;color:var(--ink);padding-right:10px;min-width:0}
+#studio .transport label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+#studio .transport input[type=number]{width:54px;height:29px;border:1px solid transparent;border-radius:5px;background:var(--well);color:var(--ink);font:500 13px "Segoe UI";text-align:center;padding:0 4px}
+#studio .transport input[type=number]::-webkit-inner-spin-button{display:none}
+#studio .transport #fps{width:40px}
+#studio .transport #zoom{width:86px;padding:0;margin:0;accent-color:var(--accent)}
+#studio .playback{gap:6px;position:relative}
+#studio #play{background:var(--accent);color:#16191b;min-width:36px;width:36px;height:36px;min-height:36px;border-radius:50%;font-size:0;padding:0}
+#studio #play::before{content:'';display:block;width:12px;height:14px;background:currentColor;clip-path:polygon(12% 0,100% 50%,12% 100%)}
+#studio #play.playing::before{clip-path:polygon(0 0,36% 0,36% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
+#studio #loop{position:absolute;left:calc(100% + 9px)}
+#studio #loop.active,#studio #curveTab.active{color:var(--accent);background:var(--tinted)}
+#studio .timelineEdits>button{font-size:12px;padding:0 8px;color:#d7dce5}
+#studio .timelineEdits #addKey{background:var(--tinted);color:var(--accent);padding-inline:11px}
+#studio .timelineEdits #addKey:disabled{background:var(--well);color:var(--muted)}
+#studio .transport #rangeReadout.hasRange{grid-column:1/-1;justify-self:center;margin-top:-6px}
+#studio :is(.ruler,#ruler,#timeline .trackTitle){background:var(--surface);border-color:var(--edge);color:var(--muted)}
+#studio #timeline .trackTitle{display:flex;align-items:center;gap:10px;font-size:12px;line-height:17px;padding:6px 15px;font-weight:500}
+#studio #timeline .trackTitle.selected{color:var(--ink);background:var(--tinted);box-shadow:inset 2px 0 var(--accent)}
+#studio #timeline .trackTitle .glyph{width:16px;height:16px;color:var(--track,var(--muted))}
+#studio #timeline .ruler .trackTitle{font-size:12px;color:var(--ink);min-height:30px;letter-spacing:.4px}
+#studio .track[data-kind=camera]{--track:#8dbaff}
+#studio .track[data-kind=focus]{--track:#b29bea}
+#studio .track[data-kind=actor]{--track:#d8aa7d}
+#studio .track[data-kind=sound]{--track:#83c9ad}
+#studio .track[data-kind=fx]{--track:#d99ccb}
+#studio .track[data-kind=light]{--track:#f1d684}
+#studio .track[data-kind=subtitle]{--track:#b2c3d0}
+#studio #timeline .lane{background-color:#121418;border-color:#ffffff0a}
+#studio #timeline .track:nth-child(even) .lane{background-color:#15181d}
+#studio #timeline .clip{border:0;outline:none;box-shadow:inset 3px 0 var(--track);border-radius:4px;color:color-mix(in srgb,var(--track) 50%,white);background:color-mix(in srgb,var(--track) 29%,#12141a);font-size:11.5px;padding:3px 10px}
+#studio #timeline .clip.selected{box-shadow:inset 0 0 0 1px var(--track),inset 4px 0 var(--track);background:color-mix(in srgb,var(--track) 40%,#12141a);color:white}
+#studio #timeline .clip .handle{background:none}
+#studio #timeline .clip .handle:hover{background:#ffffff40}
+#studio #timeline .lane>.keyDiamond{background:var(--track);height:6px;width:6px;top:25px;border:1px solid #17191da8}
+#studio #timeline .lane>.keyDiamond:hover{background:white}
+#studio #playhead{background:var(--accent)}
+#studio .timelineTick{font:11px/1 Consolas;padding-top:6px;border:0;color:#a8afbf}
+#studio #timeline #ruler{background-image:repeating-linear-gradient(90deg,#ffffff26 0 1px,transparent 1px 100%);background-position:0 bottom;background-size:var(--timeline-tick-size,20px) 5px;background-repeat:repeat-x}
+#studio .timelineCutEnd>span{top:15px;background:var(--surface);color:#c4a783;padding:1px 5px}
+#studio footer{background:var(--chrome);height:27px;border-top:1px solid var(--edge);padding:0 16px;gap:14px;color:var(--muted)}
+#studio #status{flex:1;text-align:left;max-width:none;font-size:11px;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;margin:0}
+#studio #selection{color:var(--accent);font-size:11px;border-right:1px solid var(--edge);padding-right:14px}
+@media(max-width:1300px){
+ #studio .transport{padding-inline:10px;--button-size:29px;gap:6px}
+ #studio .timelineEdits>button{padding-inline:5px;font-size:11.5px}
+ #studio .transport #zoom{width:54px}
+ #studio .transport .timelineEdits,#studio .readout{gap:3px}
+ #studio #toolbar{gap:10px;padding-inline:12px}
+ #studio .brandName{margin-right:8px;font-size:16px}
+ #studio #toolbar .appMenus>button{padding-inline:7px}
+ #studio .rule{margin-inline:3px}
+ #studio .transport .timelineEdits>button:not(.iconBtn) svg,#studio .timelineEdits label svg{display:none}
+}
+@media(max-width:1130px){
+ #studio #toolbar{--button-size:29px}
+ #studio .transport{grid-template-columns:auto minmax(145px,1fr) auto}
+ #studio .playback{justify-self:center;margin-right:32px;gap:2px}
+ #studio .transport .readout{gap:5px}
+ #studio .transport #timecode{font-size:15px;padding-right:2px}
+ #studio .transport input[type=number]{width:43px}
+ #studio #toolbar .appMenus>button{padding-inline:5px}
+ #studio .brandName{font-size:15px;margin-right:4px}
+ #studio #toolbar .appActions #export{padding-inline:10px}
+}
+@media(max-width:925px){
+ #studio #projectName{display:none}
+ #studio #toolbar{display:flex;justify-content:space-between;flex-wrap:wrap;height:auto;padding-block:7px}
+ #studio .transport{display:flex;flex-wrap:wrap;justify-content:space-between}
+}
+@media(max-height:800px){
+ #studio{--heading:43px}
+ #studio #toolbar{height:49px}
+ #studio .transport{padding-block:5px;min-height:46px}
+ #studio #properties>details>summary{min-height:39px}
+ #studio #viewport #viewTools{padding-block:4px}
+}
+#studio #timelinePanel>.transport{align-items:center;min-width:0}
+#studio .transport .playback{flex-wrap:nowrap}
+#studio .transport .timelineEdits{flex-wrap:nowrap;min-width:max-content}
+#studio #libraryTabs{padding-inline:7px;gap:2px}
+#studio #library .bankSection>.panelTitle{background:none;padding-left:13px}
+#studio #library .bankSection>.panelTitle button.iconBtn{border:0;background:none;width:var(--button-size);min-width:var(--button-size);min-height:var(--button-size);border-radius:5px}
+#studio #library .bankSection>.panelTitle button.iconBtn:hover{background:var(--well);color:var(--ink)}
+#studio #libraryTabs button.active{background:none;color:var(--ink);border-color:var(--accent)}
+#studio #library #cuts button.item.active{background:none;box-shadow:none}
+#studio #library .bankSection>.panelTitle #newCut{color:var(--accent);background:var(--tinted)}
+#studio .shotMeta{padding-inline:2px}
+#studio #properties .transformGroup .row3 .field{font-weight:500}
+#studio #properties .transformGroup .row3 input{font-weight:400!important;font-size:12.5px!important}
+#studio #timeline :is(.trackTitle,.clip){font-weight:400}
+#studio #timeline .trackTitle{white-space:nowrap}
+#studio #timeline .clip.selected{background:color-mix(in srgb,var(--track) 30%,#12141a)}
+#studio #timeline #playhead{width:1px;box-shadow:0 0 4px #0005}
+#studio #timeline #playhead::before{top:0;background:var(--accent);width:11px;height:14px;border:0;left:-5px;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
+#studio :is(#properties .fovRange,.transport #zoom){appearance:none;background:transparent;cursor:pointer}
+#studio :is(#properties .fovRange,.transport #zoom)::-webkit-slider-runnable-track{height:3px;background:#454953;border-radius:3px}
+#studio :is(#properties .fovRange,.transport #zoom)::-webkit-slider-thumb{appearance:none;width:11px;height:11px;background:var(--accent);border-radius:50%;margin-top:-4px;box-shadow:0 1px 4px #0006}
+#studio :is(#properties .fovRange,.transport #zoom):hover::-webkit-slider-thumb{outline:4px solid #ffffff17}
+@media(max-width:1150px){
+ #studio #toolbar .appActions{gap:2px}
+ #studio #toolbar .appMenus{gap:2px}
+ #studio #toolbar .brandName{margin-right:4px}
+ #studio #toolbar .appActions #export{margin-left:3px}
+}
+@media(max-width:1050px){
+ #studio .transport .timelineEdits{gap:3px}
+ #studio .transport #loop{left:100%}
+}
+@container(max-width:270px){
+ #studio #properties .transformGroup .row3 input{font-size:11.5px!important}
+}
+#studio.compose main{grid-template-columns:0 0 minmax(0,1fr) 0 0}
+#studio.compose :is(#library,#inspector,main>.workspace-splitter){display:none}
+#studio #viewport #viewTools #composeView[aria-pressed=true]{background:var(--tinted);color:var(--accent)}
+#studio #viewport #viewTools[data-mode=free]>button{flex-shrink:0}
+@container(max-width:870px){
+ #studio #viewport #viewTools[data-mode=free]>button{padding-inline:5px;font-size:12px}
+ #studio #viewport #viewTools[data-mode=free] button:not(.iconBtn) svg{display:none}
+}
+/* Focus mode reserves the full monitor while keeping transport and scrubbing available. */
+#studio.compose #timelinePanel:not(:has(#curvePanel:not([hidden]))){height:max(130px,calc(var(--workspace-timelineHeight,230px) * .72))}
+#studio:not(.compose) #viewTools #guideToggle,#studio:not(.compose) .compositionGrid{display:none}
+#studio .compositionGrid{position:absolute;pointer-events:none;z-index:2;
+ background:linear-gradient(to right,transparent calc(33.333% - .5px),#ffffff48 calc(33.333% - .5px) calc(33.333% + .5px),transparent calc(33.333% + .5px) calc(66.667% - .5px),#ffffff48 calc(66.667% - .5px) calc(66.667% + .5px),transparent calc(66.667% + .5px)),
+ linear-gradient(to bottom,transparent calc(33.333% - .5px),#ffffff48 calc(33.333% - .5px) calc(33.333% + .5px),transparent calc(33.333% + .5px) calc(66.667% - .5px),#ffffff48 calc(66.667% - .5px) calc(66.667% + .5px),transparent calc(66.667% + .5px))
+}

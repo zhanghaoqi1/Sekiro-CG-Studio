@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../editor/style.css"><link rel="stylesheet" href="../editor/capcut.css"><link rel="stylesheet" href="../editor/timeline-view.css"><style>body{padding:20px}#timelineScroll{height:180px;max-height:180px;flex:none;width:900px}#toolbar{display:flex}</style>
+<div id="toolbar"><label>缩放<input id="zoom" type="range"></label></div><div id="timelineScroll"><div id="timeline"><div class="ruler"><div class="trackTitle">轨道</div><div id="ruler"></div></div><div id="tracks"></div><div id="playhead"></div></div></div>
+<script type="module">
+import {createTimelineView} from '../editor/timeline-view.mjs';
+const $=id=>document.getElementById(id);
+window.project=Object.freeze({fps:60});window.cut=Object.freeze({duration:150});window.changes=0;
+for(let i=0;i<10;i++)$('tracks').insertAdjacentHTML('beforeend','<div class="track"><div class="trackTitle">固定标题 '+i+'</div><div class="lane"><div class="clip actor">动作</div></div></div>');
+function render(){for(const clip of document.querySelectorAll('.clip')){clip.style.left=20*axis.pixelsPerFrame+'px';clip.style.width=100*axis.pixelsPerFrame+'px'}$('playhead').style.left=axis.position(100)+'px'}
+window.axis=createTimelineView({scroll:$('timelineScroll'),timeline:$('timeline'),ruler:$('ruler'),zoomInput:$('zoom'),onChange:()=>{window.changes++;render()}});axis.sync(project,cut);render();window.ready=true;
+</script>

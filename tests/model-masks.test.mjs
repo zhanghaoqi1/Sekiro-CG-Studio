@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {actorMasks,setActorMask,maskedIndices,restoreActorMasks} from '../editor/core/model-masks.mjs';
+const fixture=()=>({actors:[{id:'a'}],cuts:[{id:'cut',actors:{a:{nativeModelMasks:Array(32).fill(1)}}}]});
+test('per-cut mask edit and restore are independent from actor defaults and source masks',()=>{const p=fixture(),c=p.cuts[0];setActorMask(p,c.id,'a',2,false);assert.equal(actorMasks(p,c,p.actors[0])[2],false);assert.equal(c.actors.a.nativeModelMasks[2],1);delete c.actors.a.modelMasks;assert.equal(actorMasks(p,c,p.actors[0])[2],true);assert.throws(()=>setActorMask(p,c.id,'a',32,false))});
+test('mask preview filters triangles but preserves unmasked groups',()=>{const m={groups:[{mask:2,start:0,count:3},{mask:null,start:3,count:3}]};assert.deepEqual([...maskedIndices(m,new Uint32Array([0,1,2,3,4,5]),Array.from({length:32},(_,i)=>i!==2))],[3,4,5])});
+
+test('restore imported mask defeats a later global override without changing other shots',()=>{const p=fixture();p.actors[0].modelMasks=Array(32).fill(false);restoreActorMasks(p,'cut','a');assert.ok(actorMasks(p,p.cuts[0],p.actors[0]).every(Boolean));assert.ok(p.actors[0].modelMasks.every(x=>x===false))});

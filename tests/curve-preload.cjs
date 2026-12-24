@@ -1,0 +1,3 @@
+const {contextBridge,ipcRenderer}=require('electron');
+const project={schemaVersion:1,id:'curve-test-project',name:'曲线交互验证',fps:30,cgId:11039999,map:'m11_03',anchor:[0,0,0],assets:{},actors:[],cuts:[{id:'curve-test-cut',name:'cut0010',duration:150,actors:{},events:[],camera:{position:[0,1.6,-4],rotation:[0,1,0,0],fovH:55,focus:[0,1,0],blur:0,keys:{position:[0,10,0,10,0].map((v,i)=>({frame:i*30,value:[v,1.6,-4],mode:'linear'}))}}}]};
+contextBridge.exposeInMainWorld('cg',{example:async()=>project,dirty:async()=>{},save:async p=>ipcRenderer.invoke('curve-test:save',p),read:async()=>new Uint8Array(),run:async()=>({}),cancel:async()=>{}});

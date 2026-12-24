@@ -1,0 +1,2 @@
+const {contextBridge,ipcRenderer}=require('electron');
+contextBridge.exposeInMainWorld('cg',{example:()=>ipcRenderer.invoke('delete-ui:example'),save:p=>ipcRenderer.invoke('delete-ui:save',p),clipboardWrite:p=>ipcRenderer.invoke('delete-ui:copy',p),clipboardRead:()=>ipcRenderer.invoke('delete-ui:paste'),dirty:async()=>{},read:async()=>new Uint8Array(),cancel:async()=>{},pick:async()=>null,run:async()=>({})});

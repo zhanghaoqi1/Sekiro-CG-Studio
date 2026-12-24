@@ -1,0 +1,62 @@
+const {app,BrowserWindow,ipcMain,dialog,clipboard}=require('electron');
+const fs=require('node:fs/promises'),fsSync=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const ROOT=path.resolve(__dirname,'..'),sessions=new Map();let settings={},recentFolders,transport;
+const readJSON=async file=>JSON.parse((await fs.readFile(file,'utf8')).replace(/^\uFEFF/,''));
+const taskAPI=import('./tasks.mjs');
+function makeSession(window=null){return {window,allowed:new Set([ROOT]),manager:null,isDirty:false,allowClose:false,closing:false,fingerprints:new Map()};}
+const legacySession=makeSession(); // Preserve the existing headless dialog harness boundary.
+function session(event){if(!event?.sender)return legacySession;const s=sessions.get(event.sender.id);if(!s)throw Error('未知的编辑器窗口');return s;}
+function authorize(s,file){if(typeof file!=='string'||file.includes('\0'))throw Error('无效路径');let resolved=path.resolve(file);const bases=[...s.allowed];if(settings.gameDirectory)bases.push(path.resolve(settings.gameDirectory));const soundDirs=Array.isArray(settings.soundDirectories)?settings.soundDirectories:typeof settings.soundDirectories==='string'?settings.soundDirectories.split(/[;\r\n]+/):[];for(const dir of soundDirs)if(typeof dir==='string'&&dir.trim())bases.push(path.resolve(dir.trim()));if(!bases.some(base=>resolved===base||resolved.startsWith(base+path.sep)))throw Error('此路径尚未授权，请通过导入或设置选择');if(fsSync.existsSync(resolved)){resolved=fsSync.realpathSync(resolved);if(!bases.some(base=>{try{base=fsSync.realpathSync(base)}catch{}return resolved===base||resolved.startsWith(base+path.sep)}))throw Error('此路径尚未授权，请通过导入或设置选择')}return resolved;}
+function executable(){const selected=settings.python||(fsSync.existsSync(path.join(ROOT,'runtime/python/python.exe'))?path.join(ROOT,'runtime/python/python.exe'):'python');return !path.isAbsolute(selected)&&/[\\/]/.test(selected)?path.resolve(ROOT,selected):selected;}
+async function manager(s){return s.manager||(s.manager=taskAPI.then(({TaskManager})=>new TaskManager()));}
+async function worker(s,request,context){if(!context)return (await manager(s)).run(ctx=>worker(s,request,ctx));const {checkAbort,runProcess}=await taskAPI;checkAbort(context.signal);const dir=path.join(ROOT,'work');await fs.mkdir(dir,{recursive:true});const file=path.join(dir,context.id+'.request.json');await fs.writeFile(file,JSON.stringify({...request,settings}),'utf8');checkAbort(context.signal);const output=await runProcess(context,executable(),[path.join(ROOT,'backend','worker.py'),file],{cwd:ROOT,env:{...process.env,PYTHONIOENCODING:'utf-8'}});let response;try{response=JSON.parse(output.stdout)}catch{throw Error(output.stderr||'转换进程未返回有效结果')}if(!response.ok)throw Error(response.error);return response.result;}
+async function folderMemory(){if(!recentFolders)recentFolders=import('./dialog-memory.mjs').then(async({DialogMemory})=>new DialogMemory(path.join(app.getPath('userData'),'recent-folders.json')).load());return recentFolders;}
+async function rememberedOpen(s,purpose,options){const memory=await folderMemory(),defaultPath=await memory.directory(purpose,options.defaultPath);const result=await dialog.showOpenDialog(s.window,{...options,defaultPath});if(!result.canceled&&result.filePaths?.length)await memory.remember(purpose,result.filePaths[0],options.properties?.includes('openDirectory'));return result;}
+async function rememberedSave(s,purpose,options){const memory=await folderMemory(),folder=await memory.directory(purpose,path.dirname(options.defaultPath));const result=await dialog.showSaveDialog(s.window,{...options,defaultPath:path.join(folder||path.dirname(options.defaultPath),path.basename(options.defaultPath))});if(!result.canceled&&result.filePath)await memory.remember(purpose,result.filePath);return result;}
+async function pick(s,options={}){const d=await rememberedOpen(s,options.purpose||'browse',{properties:['openFile',...(options.multiple?['multiSelections']:[])],filters:options.filters||[{name:'游戏资产 / 工程',extensions:['dcx','hkx','scgproj','flver','npz','obj','glb','json','wav']},{name:'所有文件',extensions:['*']}]});if(d.canceled)return null;for(const f of d.filePaths)s.allowed.add(path.dirname(path.resolve(f)));return options.multiple?d.filePaths:d.filePaths[0];}
+async function confirmDiscard(s){if(!s.isDirty)return true;const r=await dialog.showMessageBox(s.window,{type:'question',message:'当前工程有未保存的修改',detail:'可以返回编辑器保存；放弃修改后将无法恢复这次尚未保存的编辑。',buttons:['返回编辑','放弃修改'],defaultId:0,cancelId:0});return r.response===1;}
+async function closeWindow(s){if(s.closing)return;s.closing=true;try{if(!await confirmDiscard(s))return;await (await manager(s)).cancelAll();s.allowClose=true;s.window.close();}catch(e){await dialog.showMessageBox(s.window,{type:'error',message:'无法安全结束转换任务',detail:e.message});}finally{s.closing=false;}}
+async function newWindow(){const win=new BrowserWindow({width:1540,height:1000,minWidth:1050,minHeight:730,title:'只狼 CG Studio',backgroundColor:'#171a1d',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}}),s=makeSession(win),webContentsId=win.webContents.id;sessions.set(webContentsId,s);win.setMenuBarVisibility(false);win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('file:'))e.preventDefault();});win.on('close',e=>{if(!s.allowClose){e.preventDefault();void closeWindow(s);}});win.on('closed',()=>sessions.delete(webContentsId));await win.loadFile(path.join(ROOT,'editor/index.html'));return win.id;}
+async function boot(){try{settings=await readJSON(path.join(ROOT,'settings.json'));}catch{}app.setPath('userData',path.join(app.getPath('appData'),'SekiroCGStudio'+(app.isPackaged?'':'-Development')));await newWindow();}
+async function clipboardTransport(){return transport||(transport=new (await import('./project-clipboard.mjs')).ProjectClipboard({root:ROOT,clipboard}));}
+async function fingerprint(file){try{return crypto.createHash('sha256').update(await fs.readFile(file)).digest('hex');}catch(e){if(e.code==='ENOENT')return null;throw e;}}
+async function loadProject(s,file){const {readProject}=await import('./storage.mjs');const resolved=authorize(s,file),before=await fingerprint(resolved),project=await readProject(resolved);(await import('../editor/core/project.mjs')).validateProject(project);if(before!==await fingerprint(resolved))throw Error('工程在读取期间已被修改，请重新打开');s.fingerprints.set(resolved,before);return project;}
+ipcMain.handle('cg:new-window',()=>newWindow());
+ipcMain.handle('cg:clipboard-write',async(e,payload)=>{const s=session(e);function hasSound(v){return !!v&&typeof v==='object'&&(v.kind==='sound'&&v.resourceId!==undefined||Object.values(v).some(hasSound));}if(hasSound(payload.data)){function checkPaths(v){if(v&&typeof v==='object')for(const [k,x]of Object.entries(v)){if(k==='dataPath'&&x)authorize(s,x);else checkPaths(x)}}checkPaths(payload);payload=await worker(s,{command:'snapshotAudio',payload});}const result=await (await clipboardTransport()).write(payload,file=>authorize(s,file)); // Own snapshot reads are granted only after its integrity check.
+ await (await clipboardTransport()).read(dir=>s.allowed.add(dir));return result;});
+ipcMain.handle('cg:clipboard-read',async e=>{const s=session(e);return (await clipboardTransport()).read(dir=>s.allowed.add(dir));});
+ipcMain.handle('cg:pick',(e,options)=>pick(session(e),options));
+ipcMain.handle('cg:read',async(e,file)=>new Uint8Array(await fs.readFile(authorize(session(e),file))));
+ipcMain.handle('cg:dirty',(e,value)=>{session(e).isDirty=!!value;});
+ipcMain.handle('cg:confirm-replace',e=>confirmDiscard(session(e)));
+ipcMain.handle('cg:run',async(e,q)=>{const s=session(e);if(!['capabilities','inspect','importBundle','importScene','scanCGMotions','extractCGMotion','importActor','importAnimation','importModels','importGround','importGameMap','loadNativeDof','loadNativeGparam','loadNativeTransitions','previewAudio','inspectAudio'].includes(q.command))throw Error('不支持的命令');const result=await worker(s,q);if(q.command==='capabilities')settings=result.settings;return result;});
+ipcMain.handle('cg:settings',async(_,next)=>{if(next){settings={...settings,...next};await fs.writeFile(path.join(ROOT,'settings.json'),JSON.stringify(settings,null,2));}return settings;});
+ipcMain.handle('cg:load',async(e,chosen)=>{const s=session(e),file=chosen||await pick(s,{purpose:'projectOpen',filters:[{name:'CG 工程',extensions:['scgproj']}]});return file?loadProject(s,file):null;});
+ipcMain.handle('cg:save',async(e,project,saveAs=false)=>{const s=session(e);(await import('../editor/core/project.mjs')).validateProject(project);let file=!saveAs?project.projectFile:null,selected=false;if(!file){const d=await rememberedSave(s,'projectSave',{defaultPath:path.join(ROOT,'projects',project.name+'.scgproj'),filters:[{name:'CG 工程',extensions:['scgproj']}]});if(d.canceled)return null;file=d.filePath;s.allowed.add(path.dirname(path.resolve(file)));selected=true;}file=authorize(s,file);const before=await fingerprint(file);if(before!==null&&(!s.fingerprints.has(file)||s.fingerprints.get(file)!==before)&&!selected)throw Error('工程已被其他窗口或程序修改，请重新打开或另存为，避免覆盖修改');
+ // A lock also prevents simultaneous publishers in another editor process.
+ let lock;try{lock=await fs.open(file+'.cg-save-lock','wx');}catch(e){if(e.code==='EEXIST')throw Error('另一个窗口正在保存此工程，请稍后重试');throw e;}
+ try{if(await fingerprint(file)!==before)throw Error('工程在保存前已被修改，请重新打开或另存为');await (await import('./storage.mjs')).savePortableProject(project,file);s.fingerprints.set(file,await fingerprint(file));s.isDirty=false;return file;}finally{await lock.close();await fs.unlink(file+'.cg-save-lock').catch(()=>{});}
+});
+ipcMain.handle('cg:export-gparam',async(e,project)=>{
+ const s=session(e);(await import('../editor/core/project.mjs')).validateProject(project)
+ const selection=await rememberedOpen(s,'exportGparam',{title:'仅导出 GPARAM · 选择输出目录',defaultPath:path.join(ROOT,'exports'),properties:['openDirectory','createDirectory']})
+ if(selection.canceled)return null
+ const base=path.resolve(selection.filePaths[0])
+ return (await manager(s)).run(async ctx=>{
+  const {checkAbort,removeOwnedStage}=await taskAPI
+  const stage=path.join(base,'.cg-building-'+ctx.id),output=path.join(base,'gparam_'+Date.now()+'_'+ctx.id.slice(0,6))
+  try{
+   ctx.phase='worker'
+   const result=await worker(s,{command:'exportGparam',project,output:stage,base},ctx)
+   checkAbort(ctx.signal)
+   ctx.phase='publishing';await fs.rename(stage,output);ctx.phase='published';ctx.published=output
+   return {...result,file:path.join(output,result.file)}
+  }finally{if(ctx.phase!=='published')await removeOwnedStage(stage,base,ctx.id)}
+ })
+})
+ipcMain.handle('cg:export',async(e,project)=>{const s=session(e);(await import('../editor/core/project.mjs')).validateProject(project);const selection=await rememberedOpen(s,'export',{title:'选择导出目录（新建一个带时间戳的子目录）',defaultPath:path.join(ROOT,'exports'),properties:['openDirectory','createDirectory']});if(selection.canceled)return null;const base=path.resolve(selection.filePaths[0]);s.allowed.add(base);return (await manager(s)).run(async ctx=>{const {checkAbort,publishExport,removeOwnedStage}=await taskAPI;const stage=path.join(base,'.cg-building-'+ctx.id),output=path.join(base,'cg_'+Date.now()+'_'+ctx.id.slice(0,6));try{ctx.phase='baking';const bakePath=await (await import('../scripts/bake.mjs')).bakeProject(project,path.join(ROOT,'work','bake_'+ctx.id),file=>authorize(s,file),ctx.signal);checkAbort(ctx.signal);ctx.phase='worker';const result=await worker(s,{command:'export',project,baked:bakePath,output:stage},ctx);checkAbort(ctx.signal);return await publishExport(ctx,stage,output,result);}finally{if(ctx.phase!=='published')await removeOwnedStage(stage,base,ctx.id);}});});
+ipcMain.handle('cg:cancel',async e=>(await manager(session(e))).cancelAll());
+ipcMain.handle('cg:example',async e=>{try{return await loadProject(session(e),path.join(ROOT,'projects','魔渊初见.scgproj'));}catch{return null;}});
+app.whenReady().then(boot).catch(e=>dialog.showErrorBox('CG Studio 启动失败',String(e.stack||e)));
+app.on('window-all-closed',()=>app.quit());
+app.on('before-quit',e=>{const pending=[...sessions.values()].filter(s=>!s.allowClose&&!s.window.isDestroyed());if(pending.length){e.preventDefault();void (async()=>{for(const s of pending){await closeWindow(s);if(!s.allowClose)break;}})();}});

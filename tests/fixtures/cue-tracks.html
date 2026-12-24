@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../editor/style.css"><link rel="stylesheet" href="../../editor/cue-tracks.css"></head><body style="overflow:auto;height:auto">
+<div id="toolbar"></div><div id="tracks"></div><div id="properties"></div>
+<script type="importmap">{"imports":{"three":"../../node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {newProject,History} from '../../editor/core/project.mjs';
+import {createCueTrackUI,cueTrackRows} from '../../editor/cue-tracks.mjs';
+window.historyModel=new History(newProject());window.cut=()=>historyModel.value.cuts[0];
+cut().events=[{id:'a',kind:'sound',label:'A',start:10,duration:12},{id:'b',kind:'sound',label:'B',start:10,duration:12}];
+let selected='b';const edit=fn=>{historyModel.edit(fn);render()};
+window.ui=createCueTrackUI({getCut:cut,edit,onChange:()=>window.render()});ui.installToolbar(document.querySelector('#toolbar'));
+window.render=function(){
+ const tracks=document.querySelector('#tracks');tracks.replaceChildren();
+ for(const row of cueTrackRows(cut(),{minimumFrames:2})){
+  const track=document.createElement('div');track.className='track';track.dataset.cueTrackId=row.id;
+  const title=document.createElement('div');title.className='trackTitle';ui.decorateTitle(title,row);
+  const lane=document.createElement('div');lane.className='lane';lane.dataset.cueTrackId=row.id;lane.style.height=32+(row.laneCount-1)*28+'px';
+  for(const {event,lane:subLane} of row.events){const clip=document.createElement('div');clip.className='clip '+event.kind;clip.textContent=event.label;clip.dataset.eventId=event.id;clip.style.left=event.start*8+'px';clip.style.width=event.duration*8+'px';clip.style.top=5+subLane*28+'px';clip.onclick=()=>{selected=event.id;ui.activate(row.id);render()};lane.append(clip)}
+  track.append(title,lane);tracks.append(track);
+ }
+ const box=document.querySelector('#properties');box.replaceChildren();ui.renderEventSelector(box,cut().events.find(e=>e.id===selected));
+};render();window.ready=true;
+</script></body></html>

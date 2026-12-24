@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import * as rig from '../editor/core/kinematics.mjs';
+const {canonicalBone,meshBoneMap,worldMatrices}=rig;
+test('bone namespace matching is character-independent',()=>{assert.equal(canonicalBone('c9999_0003_L_Foot'),'l_foot');assert.deepEqual(meshBoneMap(['Antenna','c1234_body'],['c7777_0000_Antenna','c7777_0000_body']),[0,1])});
+test('FK supports parents after children and multiple roots',()=>{const s={parents:[1,-1,-1]},pose=[1,0,0,0,0,0,1,1,1,1,2,0,0,0,0,0,1,1,1,1,0,4,0,0,0,0,1,1,1,1];const m=worldMatrices(s,pose);assert.equal(m[0].elements[12],3);assert.equal(m[2].elements[13],4)});
+test('unanimated model bones follow their nearest animated ancestor',async()=>{const {Matrix4}=await import('three');assert.equal(typeof rig.modelWorldMatrices,'function');const bind=[new Matrix4(),new Matrix4().makeTranslation(0,2,0),new Matrix4().makeTranslation(1,3,0)];const meta={boneNames:['root','body','cloth'],boneParents:[-1,0,1],bindWorld:bind.map(m=>m.clone().transpose().toArray().reduce((rows,v,i)=>{if(i%4===0)rows.push([]);rows.at(-1).push(v);return rows},[]))};const worlds=rig.modelWorldMatrices(meta,['root','body'],[new Matrix4().makeTranslation(100,0,0),new Matrix4().makeTranslation(100,2,0)]);assert.deepEqual(worlds[2].elements.slice(12,15),[101,3,0])});

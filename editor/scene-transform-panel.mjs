@@ -1,0 +1,25 @@
+import {transformScene} from './core/scene-transform.mjs';
+import {gamePosition} from './core/kinematics.mjs';
+// Scene gestures are transactions: immutable source -> live detached preview ->
+// one History edit. Saving mid-gesture continues to save the committed source.
+export class SceneTransformPanel{
+ constructor(ctx){this.ctx=ctx;this.preview=null;this.session=null;this.cutId=ctx.cut().id;
+  const panel=this.panel=document.createElement('div');panel.id='sceneTransformPanel';panel.hidden=true;panel.style.cssText='position:absolute;left:12px;bottom:42px;z-index:12;background:#263033ee;border:1px solid #718084;padding:10px;max-width:330px;max-height:55%;overflow:auto';
+  panel.innerHTML='<strong>场景整体变换</strong><button id="closeSceneTransform" style="float:right">×</button><div class="hint">单击选择 · Shift 添加 · Ctrl 取消选中。拖动坐标轴实时预览；Esc 取消。</div><div id="sceneSelectionList"></div><label>范围 <select id="sceneTransformScope"><option value="cut">当前分镜 · 完整轨迹</option><option value="all">全部分镜 · 完整轨迹</option></select></label><div><button id="sceneTranslate">移动整组</button><button id="sceneRotate">绕中心旋转</button><button id="sceneSelectAll">全选</button><button id="sceneClear">清空</button></div><div class="hint">旋转中心是选中对象当前位置的平均值。角色保持对焦绑定。旋转后的复杂曲线按工程帧率采样。</div>';
+  ctx.view.el.append(panel);const launch=document.createElement('button');this.launch=launch;launch.id='sceneTransform';launch.textContent='场景整体变换';launch.style.cssText='position:absolute;right:12px;bottom:38px;z-index:12';ctx.view.el.append(launch);
+  launch.onclick=()=>{ctx.free();ctx.closePath?.();ctx.view.sceneMode=true;panel.hidden=false;this.sync()};this.$('closeSceneTransform').onclick=()=>{this.cancel();panel.hidden=true};this.$('sceneTransformScope').onchange=()=>this.cancel();this.$('sceneTranslate').onclick=()=>this.mode('translate');this.$('sceneRotate').onclick=()=>this.mode('rotate');this.$('sceneSelectAll').onclick=()=>this.select(['camera','focus',...ctx.project().actors.filter(a=>!a.helper).map(a=>a.id)]);this.$('sceneClear').onclick=()=>this.select([]);
+  ctx.view.onScenePick=(id,e)=>this.pick(id,e);ctx.view.onSceneSelectionChanged=()=>this.sync();ctx.view.onSceneDragStart=()=>this.begin();ctx.view.onSceneDrag=change=>this.change(change);ctx.view.onSceneDragEnd=()=>this.commit();ctx.view.onSceneDragCancel=()=>this.cancel();
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&this.session){e.preventDefault();e.stopImmediatePropagation();this.cancel()}},true);window.addEventListener('blur',()=>this.cancel());
+ }
+ $(id){return this.panel.querySelector('#'+id)}
+ mode(mode){this.cancel();this.ctx.view.gizmo.setMode(mode);this.ctx.view.gizmo.setSpace('world');this.ctx.view.proxy.quaternion.identity()}
+ select(ids){this.cancel();this.ctx.view.setSceneSelection(ids);this.sync()}
+ pick(id,e={}){const ids=this.ctx.view.sceneSelection||[];this.select(e.ctrlKey?ids.filter(x=>x!==id):e.shiftKey?[...new Set([...ids,id])]:[id])}
+ begin(){this.ctx.stop();const v=this.ctx.view;if(!v.sceneSelection?.length)return;this.session={source:this.ctx.project(),cutId:this.ctx.cut().id,selection:[...v.sceneSelection],scope:this.$('sceneTransformScope').value,pivot:gamePosition(v.proxy.position.toArray()).map((n,i)=>n+(v.origin?.toArray()[i]||0))};this.changed=false}
+ change({delta,rotation}){if(!this.session)return;const s=this.session;this.changed=delta.some(n=>Math.abs(n)>1e-8)||Math.abs(rotation[3])<1-1e-10;this.lastChange={delta,rotation};this.preview=transformScene(s.source,{...s,scope:'cut',delta,rotation});const c=this.preview.cuts.find(c=>c.id===s.cutId);this.ctx.view.update(this.preview,c,this.ctx.frame())}
+ commit(){if(!this.session)return;const session=this.session,changed=this.changed,next=changed&&this.preview?(session.scope==='all'?transformScene(session.source,{...session,...this.lastChange}):this.preview):null;this.session=null;this.preview=null;if(changed&&next){this.ctx.commit(next.cuts);this.ctx.status('已整体变换完整轨迹；一次撤销可恢复。')}this.sync()}
+ cancel(){this.session=null;this.preview=null;this.changed=false;this.ctx.view.cancelSceneDrag?.()}
+ sync(){const c=this.ctx.cut();if(c.id!==this.cutId){this.cancel();this.cutId=c.id;this.ctx.view.setSceneSelection([])}if(this.panel.hidden)return;const ids=this.ctx.view.sceneSelection||[],list=this.$('sceneSelectionList');list.replaceChildren();for(const [id,label] of [['camera','相机（含空间路径）'],['focus','焦点'],...this.ctx.project().actors.filter(a=>!a.helper).map(a=>[a.id,a.label||a.id])]){const b=document.createElement('button');b.textContent=(ids.includes(id)?'☑ ':'☐ ')+label;b.dataset.sceneId=id;b.style.cssText='display:block;width:100%;text-align:left';b.setAttribute('aria-pressed',String(ids.includes(id)));b.onclick=e=>this.pick(id,e);list.append(b)}}
+ project(){this.syncContext();return this.preview||this.ctx.project()}
+ syncContext(){this.launch.classList.toggle('active',!!this.ctx.view.sceneMode);this.launch.title=this.ctx.view.sceneMode?'整组模式：使用面板选择；原来的移动相机/角色按钮恢复单对象编辑':'选择角色、相机与焦点，移动或旋转完整轨迹';if(this.ctx.cut().id!==this.cutId)this.sync()}
+}

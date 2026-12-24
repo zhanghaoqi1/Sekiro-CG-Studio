@@ -1,0 +1,20 @@
+.cueTrackTitle { display:flex;align-items:center;gap:6px; }
+.cueTrackTitle .cueTrackName { flex:1;overflow:hidden;text-overflow:ellipsis; }
+.cueTrackTitle button { padding:0 5px;line-height:19px; }
+.cueTrackTitle input { width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--gold); }
+.track[data-cue-track-id] .lane { min-height:32px; }
+#viewport #cgSubtitle{position:absolute;bottom:9%;left:6%;width:88%;z-index:23;color:#fffef4;text-shadow:0 1px 2px #000,0 0 5px #000,0 1px 9px #000;white-space:pre-wrap;overflow-wrap:anywhere;font:500 clamp(16px,1.45vw,28px)/1.44 "Microsoft YaHei",sans-serif;text-align:center;pointer-events:none}
+#properties #subtitleText{box-sizing:border-box;width:100%;resize:vertical;min-height:88px;font:14px/1.55 "Microsoft YaHei",sans-serif;padding:8px;background:#171a20;border:1px solid #62677a;color:#fff3dc;border-radius:5px;outline-color:#e6b978}
+#tracks .subtitleLane .clip.subtitle{background:#604b30;border:1px solid #ae854f;color:#fff0d4;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#tracks .subtitleLane .clip.subtitle.selected{outline:2px solid #ffd297;outline-offset:-2px}
+#addSubtitle,.trackTitle .addCaption{color:#ffd69c}
+.trackTitle .addCaption{padding:1px 6px;margin-left:auto}
+
+.cueTrackTitle button[data-create-cue] { color:#8ddacb; font-size:11px; padding:0 3px; flex:none; white-space:nowrap; }
+#properties .cueGain { padding:8px; margin:7px 0; background:#20252c; border-radius:5px; }
+#properties .cueGain label { display:flex; align-items:center; gap:6px; color:#ddd; }
+#properties .cueGain input[type=number] { min-width:54px; width:66px; margin-left:auto; }
+#properties .cueGain input[type=range] { width:100%; margin:8px 0; accent-color:#78cfc1; }
+#properties .cueGain button { padding:2px 5px; font-size:11px; }
+#mqbContent .newCue { margin:6px 8px 9px 0; color:#8ddacb; }
+

@@ -1,0 +1,4 @@
+.timelineMarquee{position:fixed;z-index:1000;pointer-events:none;border:1px solid #66c7ff;background:rgba(63,164,225,.18);box-sizing:border-box}
+.timelineMarquee[hidden]{display:none}
+#tracks .lane{touch-action:none}
+#timelineScroll.marqueeSelecting,#timelineScroll.marqueeSelecting *{user-select:none;cursor:crosshair!important}

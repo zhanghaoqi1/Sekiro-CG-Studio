@@ -1,0 +1,16 @@
+<!doctype html><meta charset="UTF-8">
+<style>body{margin:20px;background:#181c22;color:white}#curvePanel{width:900px}#curveGraph{display:grid;grid-template-columns:minmax(0,1fr) 14px;grid-template-rows:240px 14px}#curveCanvas{width:100%;height:240px;grid-column:1;grid-row:1}#curveScrollX{grid-column:1;grid-row:2;overflow-x:scroll}#curveScrollX>div{height:1px}#curveScrollY{grid-column:2;grid-row:1;overflow-y:scroll}#curveScrollY>div{width:1px}</style>
+<div id="curvePanel"><div id="controls"></div><div id="curveGraph"><canvas id="curveCanvas"></canvas><div id="curveScrollX"><div></div></div><div id="curveScrollY"><div></div></div></div></div>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {CurveEditor} from '../editor/curve-editor.mjs';
+const controls=document.getElementById('controls');
+controls.innerHTML='<select id="curveProperty"><option value="position">position</option></select><select id="curveAxis"><option value="0">X</option></select>';
+for(const id of ['curveFit','curveSelectAll','curveClear','curveDelete','curveSmooth']){const el=document.createElement('button');el.id=id;el.textContent=id;controls.append(el)}
+for(const id of ['curveZoomX','curveZoomY','curveValue','curveStrength','curvePasses']){const el=document.createElement('input');el.id=id;el.value=1;controls.append(el)}
+const selected=document.createElement('span');selected.id='curveSelected';controls.append(selected);
+window.frame=0;window.edits=0;window.seeks=[];
+window.cut={id:'ruler',duration:180,camera:{position:[0,0,0],keys:{position:[{frame:0,value:[0,0,0]},{frame:90,value:[10,0,0]},{frame:180,value:[0,0,0]}]}}};
+window.editor=new CurveEditor({getCut:()=>window.cut,getFrame:()=>window.frame,getProject:()=>({fps:60}),edit:()=>window.edits++,status:()=>{},setFrame:f=>{window.frame=f;window.seeks.push(f);window.editor.updatePlayhead()}});
+editor.render();window.ready=true;
+</script>
